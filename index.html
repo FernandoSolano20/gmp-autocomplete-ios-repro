@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlaceAutocompleteElement: full-screen dialog off screen on iOS Safari</title>
+<style>
+  body { margin: 0; font: 16px/1.4 sans-serif; }
+  header { position: sticky; top: 0; padding: 12px; background: #024; color: #fff; }
+  main { padding: 16px; }
+  .spacer { height: 150vh; background: repeating-linear-gradient(#fff 0 40px, #eef 40px 80px); }
+</style>
+</head>
+<body>
+<header>Sticky header</header>
+<main>
+  <ol>
+    <li>Open on an iPhone in Safari (portrait).</li>
+    <li>Scroll until the input is near the <b>bottom</b> of the screen.</li>
+    <li>Tap the input. The keyboard opens and Safari pans the page.</li>
+    <li>Type one letter. The widget opens its full-screen dialog.</li>
+  </ol>
+  <p><b>Expected:</b> the input and first results are visible.<br>
+     <b>Actual:</b> the top of the dialog is above the visible area.</p>
+  <p id="status">Loading Google Maps...</p>
+  <div class="spacer"></div>
+  <p>Get directions from</p>
+  <div id="host"></div>
+  <div class="spacer"></div>
+</main>
+<script>
+  // Without a key the dialog still opens, but with no suggestions. To see them, open index.html?key=...
+  const key = new URLSearchParams(location.search).get('key');
+  const status = document.getElementById('status');
+
+  window.gm_authFailure = () => { status.textContent = 'Google rejected the API key.'; };
+  window.init = async () => {
+    const { PlaceAutocompleteElement } = await google.maps.importLibrary('places');
+    document.getElementById('host').append(new PlaceAutocompleteElement({}));
+    status.textContent = 'Google Maps version ' + google.maps.version;
+  };
+
+  const script = document.createElement('script');
+  script.src = 'https://maps.googleapis.com/maps/api/js?v=weekly&loading=async&libraries=places&callback=init'
+    + (key ? '&key=' + encodeURIComponent(key) : '');
+  script.onerror = () => { status.textContent = 'Google Maps failed to load.'; };
+  document.head.append(script);
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control: the same dialog pattern without Google code</title>
+<style>
+  body { margin: 0; font: 16px/1.4 sans-serif; }
+  header { position: sticky; top: 0; padding: 12px; background: #024; color: #fff; }
+  main { padding: 16px; }
+  .spacer { height: 150vh; background: repeating-linear-gradient(#fff 0 40px, #eef 40px 80px); }
+  input { box-sizing: border-box; width: 100%; height: 48px; font-size: 16px; }
+  dialog[open] { position: fixed; inset: 0; width: 100%; height: 100%; max-width: unset;
+    max-height: unset; margin: 0; padding: 0; border: 0; background: #fff; }
+  #results { display: none; }
+  dialog #results { display: block; }
+  #results li { height: 52px; }
+  #log { white-space: pre-wrap; font: 12px monospace; }
+</style>
+</head>
+<body>
+<header>Sticky header</header>
+<main>
+  <p>Scroll until the input is near the <b>bottom</b> of the screen, tap it and type one letter.
+     The same steps as PlaceAutocompleteElement: move the input into a fixed dialog,
+     call <code>showModal()</code>, focus the input.</p>
+  <div class="spacer"></div>
+  <div id="host">
+    <div id="widget">
+      <input id="input" autocomplete="off" aria-label="Type one letter">
+      <div id="results">
+        <button id="close" type="button">Close</button>
+        <ol><li>Result 1</li><li>Result 2</li><li>Result 3</li><li>Result 4</li><li>Result 5</li></ol>
+        <div id="log"></div>
+      </div>
+    </div>
+  </div>
+  <dialog id="dialog"></dialog>
+  <div class="spacer"></div>
+</main>
+<script>
+  const [host, widget, input, dialog, log] =
+    ['host', 'widget', 'input', 'dialog', 'log'].map((id) => document.getElementById(id));
+
+  function report() {
+    if (!dialog.open) return;
+    const viewport = window.visualViewport;
+    log.textContent = 'visualViewport.offsetTop: ' + Math.round(viewport.offsetTop)
+      + '\nvisualViewport.height: ' + Math.round(viewport.height)
+      + '\ninnerHeight: ' + innerHeight
+      + '\ndialog top: ' + Math.round(dialog.getBoundingClientRect().top);
+  }
+
+  input.addEventListener('input', () => {
+    if (!dialog.open) {
+      dialog.append(widget);
+      dialog.showModal();
+      input.focus();
+    }
+    report();
+  });
+  document.getElementById('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => host.append(widget));
+  visualViewport.addEventListener('resize', report);
+  visualViewport.addEventListener('scroll', report);
+</script>
+</body>
+</html>
